@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Akira · Order from your phone</title>
+<meta name="description" content="Order ramen, shawarma, mocktails and matcha from Akira on your phone, then pay and collect at the counter.">
+<meta name="theme-color" content="#0F0C0A">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=DM+Mono:wght@400;500&display=swap">
+<style>
+:root{--soot:#0F0C0A;--char:#1B1714;--panel:#231E1A;--line:rgba(239,232,220,.18);--bone:#EFE8DC;--ash:#B9B1A5;--glow:#F2A65A;--ember:#E4572E;--ok:#7BC49A;--warn:#F2C45A}
+*{box-sizing:border-box}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--soot);color:var(--bone);font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.mono{font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+.serif{font-family:'Instrument Serif',serif;font-weight:400}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header.top{padding:18px 16px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto}
+.logo{font-family:'Instrument Serif',serif;font-size:34px;letter-spacing:.08em;line-height:1;color:#fff}
+main{max-width:640px;margin:0 auto;padding:0 16px 120px}
+h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:40px;line-height:1.02;margin:8px 0 6px}
+h1 i,h2 i{color:var(--glow)}
+.lead{color:var(--ash);margin:0 0 16px}
+.msg{margin:0 0 14px;padding:12px;border-radius:10px;background:#3A1E14;color:#FFD2BF}
+.cats{position:sticky;top:0;z-index:4;background:var(--soot);display:flex;gap:8px;overflow-x:auto;padding:10px 16px;margin:0 -16px 6px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;white-space:nowrap}
+.cats button[aria-pressed="true"]{background:var(--glow);border-color:var(--glow);color:var(--soot);font-weight:600}
+.items{list-style:none;margin:0;padding:0}
+.items li{border-bottom:1px solid var(--line)}
+.item{width:100%;min-height:68px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;background:transparent;border:0;text-align:left}
+.item b{font-weight:500;font-size:18px;display:block}
+.item small{color:var(--ash);font-size:13px}
+.item .p{font-family:'DM Mono',monospace;color:var(--glow)}
+.item .plus{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:22px;line-height:1}
+.item .r{display:flex;align-items:center;gap:12px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(15,12,10,0),var(--soot) 35%)}
+.bar .primary{width:100%;max-width:608px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 18px}
+.primary{min-height:56px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--glow),var(--ember));color:var(--soot);font-weight:600;font-size:18px}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.ghost{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;padding:0 14px}
+.lines{list-style:none;margin:0 0 16px;padding:0}
+.lines li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.lines .opt{grid-column:1/-1;color:var(--ash);font-size:14px}
+.qty{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.qty button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:20px;line-height:1}
+.qty output{min-width:24px;text-align:center;font-family:'DM Mono',monospace}
+.price{font-family:'DM Mono',monospace;color:var(--glow);white-space:nowrap}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ash);margin-bottom:12px}
+label.f input,label.f textarea{font:inherit;font-size:16px;color:var(--bone);background:var(--char);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:48px;width:100%}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-size:20px;margin:16px 0}
+.total b{font-family:'DM Mono',monospace;font-size:24px;font-weight:500}
+.fine{color:var(--ash);font-size:13px;margin:12px 0 0}
+.full{width:100%}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.seg button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:transparent}
+.seg button[aria-pressed="true"]{background:var(--bone);color:var(--soot);border-color:var(--bone);font-weight:600}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;cursor:pointer}
+.check input{width:24px;height:24px;flex:none;accent-color:var(--glow);margin:0}
+.check b{display:block;font-weight:600}.check span{color:var(--ash);font-size:14px}
+.sub{display:flex;justify-content:space-between;color:var(--ash);margin:4px 0}
+.points{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#2A2114;color:#FFE2B0}
+.ticket{background:var(--char);border:1px solid var(--line);border-top:4px solid var(--glow);border-radius:14px;padding:18px;margin-bottom:16px}
+.ticket.preparing{border-top-color:var(--warn)}.ticket.ready{border-top-color:var(--ok)}.ticket.done{border-top-color:var(--line);opacity:.7}
+.ticket .no{font-family:'Instrument Serif',serif;font-size:76px;line-height:.95;color:#fff}
+.ticket .state{font-size:22px;font-weight:600;margin:10px 0 4px}
+.ticket .what{margin:0 0 12px;color:var(--bone)}
+.ticket ul{list-style:none;margin:0 0 10px;padding:10px 0 0;border-top:1px solid var(--line)}
+.ticket li{padding:3px 0}.ticket li small{display:block;color:var(--ash)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.steps span{height:6px;border-radius:3px;background:var(--line)}
+.steps span.on{background:var(--glow)}
+.sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(640px,100%);max-height:88vh;overflow:auto;background:var(--char);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.sheet h2{margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:32px;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent}
+.chips button[aria-pressed="true"]{background:var(--glow);border-color:var(--glow);color:var(--soot);font-weight:600}
+.row{display:flex;gap:10px}.row .primary{flex:1}
+</style>
+</head>
+<body>
+<header class="top"><span class="logo" role="img" aria-label="Akira">AKIRA</span><span class="mono" style="color:var(--glow)">Order here</span></header>
+<main>
+  <p class="msg" id="msg" role="alert" hidden></p>
+
+  <section id="view-menu">
+    <h1>Order from <i>your phone</i></h1>
+    <p class="lead" id="lead">Pick what you want, then pay and collect at the counter.</p>
+    <button class="ghost full" id="to-status" hidden style="margin-bottom:10px"></button>
+    <div class="cats" id="cats" role="group" aria-label="Menu sections"></div>
+    <ul class="items" id="items"></ul>
+    <p class="lead" id="loading">Loading the menu…</p>
+  </section>
+
+  <section id="view-cart" hidden>
+    <button class="ghost" id="back-menu" style="margin:6px 0 4px">← Add more</button>
+    <h1>Your <i>order</i></h1>
+    <ul class="lines" id="lines"></ul>
+    <div class="seg" id="kind" role="group" aria-label="How you get your order" hidden>
+      <button id="k-collect" aria-pressed="true">Collect at counter</button><button id="k-delivery" aria-pressed="false">Delivery</button>
+    </div>
+    <label class="f">Your name<input id="f-name" autocomplete="given-name" maxlength="40" placeholder="We call it out when your order is ready"></label>
+    <label class="f">Phone number<input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0801 234 5678"></label>
+    <label class="f" id="addr-wrap" hidden>Delivery address<textarea id="f-addr" rows="2" maxlength="200" autocomplete="street-address" placeholder="Street, house number, area and a landmark"></textarea></label>
+    <label class="f">Note for the kitchen (optional)<textarea id="f-note" rows="2" maxlength="160" placeholder="No onions, extra spicy…"></textarea></label>
+    <label class="check"><input type="checkbox" id="f-loyal"><span><b>Join Akira Rewards</b>Earn 1 point for every ₦100 you spend. We keep your name and number to track your points.</span></label>
+    <div class="sub" id="fee-row" hidden><span>Delivery</span><span id="fee"></span></div>
+    <div class="total"><span>Total</span><b id="total">₦0</b></div>
+    <button class="primary full" id="place">Place order</button>
+    <p class="fine" id="fine"></p>
+  </section>
+
+  <section id="view-status" hidden>
+    <h1>Your <i>order</i></h1>
+    <div id="tickets"></div>
+    <button class="ghost full" id="order-more">Order something else</button>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden><button class="primary" id="view-order"><span id="bar-count"></span><span id="bar-total"></span></button></div>
+
+<div class="sheet-back" id="sheet-back" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <h2 id="sheet-title"></h2>
+    <div id="sheet-groups" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div class="row"><button class="ghost" id="sheet-cancel">Cancel</button><button class="primary" id="sheet-add">Add</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const API="https://scxphiaupwsyeerrgzll.supabase.co";
+const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjeHBoaWF1cHdzeWVlcnJnemxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwOTk5NjgsImV4cCI6MjExMzY3NTk2OH0.QOuiNLPDsnKRWYJaAitLxb5q96X80PilSgxNtMAOWi4";
+async function rpc(fn,args){const r=await fetch(API+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){const e=new Error("rpc");e.code=(j&&j.message)||"http";throw e}return j}
+const $=id=>document.getElementById(id);
+const naira=n=>"₦"+Math.round(n).toLocaleString("en-NG");
+function el(tag,props,kids){const e=document.createElement(tag);if(props)for(const k in props){if(k==="class")e.className=props[k];else if(k==="text")e.textContent=props[k];else if(k.startsWith("on"))e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k])}
+  (kids||[]).forEach(c=>c&&e.append(c));return e}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let MENU=[], open=true, delivery={on:false,fee:0}, kind=store.get("akira-kind","collect"), cat=0, cart=store.get("akira-cart",[]), tokens=store.get("akira-tokens",[]), tickets={}, view="menu";
+const lineUnit=l=>l.base+l.opts.reduce((s,o)=>s+o.p,0);
+const cartTotal=()=>cart.reduce((s,l)=>s+lineUnit(l)*l.q,0);
+const cartCount=()=>cart.reduce((s,l)=>s+l.q,0);
+function say(text){const m=$("msg");m.textContent=text||"";m.hidden=!text;if(text)m.scrollIntoView({block:"nearest"})}
+
+// ---------- Menu ----------
+function renderCats(){const box=$("cats");box.replaceChildren();MENU.forEach((m,i)=>box.append(el("button",{text:m.cat,"aria-pressed":String(i===cat),onclick:()=>{cat=i;renderCats();renderItems()}})))}
+function renderItems(){const ul=$("items");ul.replaceChildren();const m=MENU[cat];if(!m)return;
+  m.items.forEach(([n,p])=>ul.append(el("li",null,[el("button",{class:"item","aria-label":"Add "+n+", "+naira(p),onclick:()=>{if(!open)return;m.opts?openSheet(m,n,p):addLine({n,base:p,opts:[],o:[],cat:m.cat})}},[
+    el("span",null,[el("b",{text:n}),m.opts?el("small",{text:"Choose your options"}):null]),
+    el("span",{class:"r"},[el("span",{class:"p",text:naira(p)}),el("span",{class:"plus","aria-hidden":"true",text:"+"})])])])))}
+function addLine(line){const key=JSON.stringify([line.n,line.o]);const hit=cart.find(l=>JSON.stringify([l.n,l.o])===key);
+  if(hit)hit.q=Math.min(20,hit.q+1);else cart.push({...line,q:1});saveCart()}
+function saveCart(){store.set("akira-cart",cart);renderBar();if(view==="cart")renderCart()}
+function renderBar(){const n=cartCount();$("bar").hidden=!(view==="menu"&&n>0);$("bar-count").textContent="View order · "+n+(n===1?" item":" items");$("bar-total").textContent=naira(cartTotal())}
+
+// ---------- Options ----------
+let sheet=null;
+function openSheet(m,n,p){sheet={m,n,p,pick:m.opts.map(g=>g.multi?new Set():g.def)};$("sheet-title").textContent=n;drawSheet();$("sheet-back").hidden=false;$("sheet-add").focus()}
+function drawSheet(){const box=$("sheet-groups");box.replaceChildren();let extra=0;
+  sheet.m.opts.forEach((g,gi)=>{const chips=el("div",{class:"chips",role:"group","aria-label":g.title});
+    g.list.forEach(([n,p])=>{const on=g.multi?sheet.pick[gi].has(n):sheet.pick[gi]===n;if(on)extra+=p;
+      chips.append(el("button",{text:p&&!g.multi?n+" +"+naira(p):n,"aria-pressed":String(on),onclick:()=>{if(g.multi){on?sheet.pick[gi].delete(n):sheet.pick[gi].add(n)}else sheet.pick[gi]=n;drawSheet()}}))});
+    box.append(el("div",null,[el("div",{class:"mono",style:"color:var(--ash);margin-bottom:8px",text:g.title}),chips]))});
+  $("sheet-add").textContent="Add · "+naira(sheet.p+extra)}
+function closeSheet(){$("sheet-back").hidden=true;sheet=null}
+$("sheet-cancel").addEventListener("click",closeSheet);
+$("sheet-back").addEventListener("click",e=>{if(e.target===$("sheet-back"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet)closeSheet()});
+$("sheet-add").addEventListener("click",()=>{const opts=[],o=[];
+  sheet.m.opts.forEach((g,gi)=>g.list.forEach(([n,p])=>{if(g.multi){if(sheet.pick[gi].has(n)){opts.push({n,p});o.push([gi,n])}}
+    else if(sheet.pick[gi]===n){o.push([gi,n]);if(n!==g.def)opts.push({n:n+" "+g.label,p})}}));
+  addLine({n:sheet.n,base:sheet.p,opts,o,cat:sheet.m.cat});closeSheet()});
+
+// ---------- Cart and checkout ----------
+function renderCart(){const ul=$("lines");ul.replaceChildren();
+  cart.forEach((l,i)=>ul.append(el("li",null,[
+    el("b",{text:l.n,style:"font-weight:500;font-size:18px"}),el("span",{class:"price",text:naira(lineUnit(l)*l.q)}),
+    l.opts.length?el("div",{class:"opt",text:l.opts.map(o=>o.n).join(" · ")}):null,
+    el("div",{class:"qty"},[
+      el("button",{text:"−","aria-label":"One fewer "+l.n,onclick:()=>{l.q--;if(l.q<1)cart.splice(i,1);saveCart();if(!cart.length)show("menu")}}),
+      el("output",{text:String(l.q)}),
+      el("button",{text:"+","aria-label":"One more "+l.n,onclick:()=>{l.q=Math.min(20,l.q+1);saveCart()}})])])));
+  if(!delivery.on)kind="collect";const del=kind==="delivery",fee=del?delivery.fee:0,sum=cartTotal()+fee;
+  $("kind").hidden=!delivery.on;$("k-collect").setAttribute("aria-pressed",String(!del));$("k-delivery").setAttribute("aria-pressed",String(del));
+  $("addr-wrap").hidden=!del;$("fee-row").hidden=!del;$("fee").textContent=fee?naira(fee):"Confirmed when we call you";
+  $("fine").textContent=del?"We call you to confirm your address and payment by transfer before we cook. Your name, number and address are used for this order.":"You pay at the counter by cash, transfer or card. We start cooking once you have paid. Your name and number are used for this order.";
+  $("total").textContent=naira(sum);$("place").textContent="Place order · "+naira(sum)}
+function setKind(k){kind=k;store.set("akira-kind",k);renderCart()}
+$("k-collect").addEventListener("click",()=>setKind("collect"));$("k-delivery").addEventListener("click",()=>setKind("delivery"));
+const ERR={closed:"Phone ordering is paused right now. Please order at the counter.",bad_name:"Please enter your name.",bad_phone:"Please enter a valid phone number.",bad_note:"That note is too long.",
+  busy:"We have a lot of orders waiting. Please try again in a few minutes or order at the counter.",too_many:"You already have orders waiting for payment. Pay for those at the counter first.",
+  bad_items:"The menu has changed. Please check your order and try again.",no_delivery:"Delivery is not available right now. Choose collect at counter.",
+  bad_address:"Please enter your full delivery address."};
+$("place").addEventListener("click",async()=>{const b=$("place");if(b.disabled||!cart.length)return;
+  const name=$("f-name").value.trim(),phone=$("f-phone").value.trim();
+  if(!name){say(ERR.bad_name);$("f-name").focus();return}
+  if(phone.replace(/[^0-9]/g,"").length<7){say(ERR.bad_phone);$("f-phone").focus();return}
+  const addr=$("f-addr").value.trim();
+  if(kind==="delivery"&&addr.length<8){say(ERR.bad_address);$("f-addr").focus();return}
+  say("");b.disabled=true;b.textContent="Sending…";
+  try{const r=await rpc("place_order",{p_name:name,p_phone:phone,p_note:$("f-note").value.trim(),p_items:cart.map(l=>({cat:l.cat,n:l.n,q:l.q,o:l.o})),p_kind:kind,p_address:kind==="delivery"?addr:"",p_loyalty:$("f-loyal").checked});
+    tokens.unshift(r.token);tokens=tokens.slice(0,3);store.set("akira-tokens",tokens);tickets[r.token]=r.order;
+    cart=[];store.set("akira-cart",cart);store.set("akira-who",{name,phone,addr,loyal:$("f-loyal").checked});$("f-note").value="";b.disabled=false;show("status")}
+  catch(e){b.disabled=false;renderCart();say(ERR[e.code]||"Your order was not sent. Check your connection and try again.");
+    if(e.code==="bad_items"||e.code==="no_delivery"){try{await loadMenu()}catch(_){}renderCart()}}});
+
+// ---------- Status ----------
+const STATE={awaiting:["Pay at the counter",0],new:["Paid. In the queue",1],preparing:["Being prepared",2],ready:["Ready to collect",3],collected:["Collected. Enjoy",4],cancelled:["Cancelled",0]};
+function renderTickets(){const box=$("tickets");box.replaceChildren();
+  tokens.forEach(t=>{const o=tickets[t];if(!o)return;const del=o.kind==="delivery";let [label,step]=STATE[o.status]||[o.status,0];const done=o.status==="collected"||o.status==="cancelled";
+    if(del)label={awaiting:"Waiting for payment",ready:"Ready for the rider",collected:"On its way to you"}[o.status]||label;
+    const what=o.status==="awaiting"?(del?"We will call you to confirm your address and take "+naira(o.total)+(o.fee?"":" plus the delivery fee")+" by transfer. We start cooking once you have paid.":"Go to the counter, give order number "+o.no+" and pay "+naira(o.total)+" by cash, transfer or card. We start cooking once you have paid.")
+      :o.status==="new"?"Thank you, "+o.name+". Your order is in the kitchen queue.":o.status==="preparing"?"The kitchen is making your order now."
+      :o.status==="ready"?(del?"Your order is packed and waiting for the rider.":"Come to the counter and give order number "+o.no+"."):o.status==="cancelled"?"This order was cancelled. Nothing is owed."
+      :del?"The rider has your order. Thank you for ordering from Akira.":"Thank you for eating with Akira.";
+    const est=Math.floor((o.total-(o.fee||0))/100);
+    const pts=!o.loyalty||o.status==="cancelled"?"":o.awarded?"Akira Rewards: you earned "+o.points+" points on this order."+(o.balance!=null?" Your balance is "+o.balance+" points.":""):"Akira Rewards: you earn "+est+" points when this order is paid.";
+    box.append(el("article",{class:"ticket "+(done?"done":o.status)},[
+      el("div",{class:"mono",style:"color:var(--ash)",text:"Order number"}),el("div",{class:"no",text:String(o.no)}),
+      el("div",{class:"state",role:"status",text:label}),
+      o.status==="cancelled"?null:el("div",{class:"steps","aria-hidden":"true"},[1,2,3,4].map(i=>el("span",{class:i<=step?"on":""}))),
+      el("p",{class:"what",text:what}),
+      pts?el("p",{class:"points",text:pts}):null,
+      del&&o.address?el("p",{class:"fine",style:"margin:0 0 10px",text:"Deliver to: "+o.address}):null,
+      el("ul",null,(o.items||[]).map(it=>el("li",null,[document.createTextNode(it.q+" × "+it.n),(it.opts&&it.opts.length)?el("small",{text:it.opts.join(" · ")}):null]))),
+      o.fee?el("div",{class:"sub"},[el("span",{text:"Delivery"}),el("span",{text:naira(o.fee)})]):null,
+      el("div",{class:"total",style:"margin:0"},[el("span",{text:"Total"}),el("b",{text:naira(o.total)})]),
+      o.status==="awaiting"?el("button",{class:"ghost full",style:"margin-top:12px",text:"Cancel this order",onclick:async e=>{e.target.disabled=true;try{const r=await rpc("cancel_order",{p_token:t});if(r)tickets[t]=r}catch(_){say("Could not cancel. Check your connection and try again.")}renderTickets()}}):null]))});
+  const live=tokens.filter(t=>tickets[t]&&!["collected","cancelled"].includes(tickets[t].status)).length;
+  const b=$("to-status");b.hidden=!tokens.some(t=>tickets[t]);b.textContent=live?"See your order status →":"See your last order →"}
+let polling=false;
+async function poll(){if(polling||!tokens.length||document.hidden)return;polling=true;
+  try{for(const t of tokens){const cur=tickets[t];if(cur&&["collected","cancelled"].includes(cur.status))continue;
+      const o=await rpc("get_order",{p_token:t});if(o){const was=cur&&cur.status;tickets[t]=o;if(was&&was!==o.status&&o.status==="ready"&&navigator.vibrate)navigator.vibrate([200,100,200])}
+      else{tokens=tokens.filter(x=>x!==t);store.set("akira-tokens",tokens)}}
+    renderTickets()}catch(e){}polling=false}
+setInterval(poll,5000);document.addEventListener("visibilitychange",poll);
+
+// ---------- Views ----------
+function show(v){view=v;["menu","cart","status"].forEach(n=>$("view-"+n).hidden=n!==v);say("");
+  if(v==="cart"){const w=store.get("akira-who",null);if(w&&!$("f-name").value){$("f-name").value=w.name||"";$("f-phone").value=w.phone||"";$("f-addr").value=w.addr||"";$("f-loyal").checked=!!w.loyal}renderCart()}
+  if(v==="status"){renderTickets();poll()}
+  renderBar();scrollTo(0,0)}
+$("view-order").addEventListener("click",()=>show("cart"));
+$("back-menu").addEventListener("click",()=>show("menu"));
+$("order-more").addEventListener("click",()=>show("menu"));
+$("to-status").addEventListener("click",()=>show("status"));
+async function loadMenu(){const r=await rpc("get_menu");MENU=r.menu||[];open=r.open!==false;delivery={on:!!(r.delivery&&r.delivery.on),fee:Math.max(0,(r.delivery&&r.delivery.fee)|0)};
+  $("lead").textContent=delivery.on?"Pick what you want, then collect at the counter or have it delivered.":"Pick what you want, then pay and collect at the counter.";
+  // Drop saved cart lines that no longer match the menu.
+  cart=cart.filter(l=>{const m=MENU.find(x=>x.cat===l.cat);const it=m&&m.items.find(x=>x[0]===l.n);if(it)l.base=it[1];return !!it});store.set("akira-cart",cart);
+  $("loading").hidden=true;if(cat>=MENU.length)cat=0;renderCats();renderItems();renderBar();
+  if(!open)say(ERR.closed)}
+(async()=>{try{await loadMenu()}catch(e){$("loading").textContent="The menu could not be loaded. Check your connection and reload this page."}
+  if(tokens.length){await poll();if(tokens.some(t=>tickets[t]&&!["collected","cancelled"].includes(tickets[t].status)))show("status")}})();
+</script>
+</body>
+</html>

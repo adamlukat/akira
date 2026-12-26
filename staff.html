@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akira · Staff</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600&family=DM+Mono:wght@400;500&display=swap">
+<style>
+:root{--soot:#0F0C0A;--char:#1B1714;--panel:#231E1A;--line:rgba(239,232,220,.18);--bone:#EFE8DC;--ash:#B9B1A5;--glow:#F2A65A;--ember:#E4572E;--ok:#7BC49A;--warn:#F2C45A}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--soot);color:var(--bone);font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.mono{font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+.serif{font-family:'Instrument Serif',serif;font-weight:400}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{position:sticky;top:0;z-index:5;background:var(--soot);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-family:'Instrument Serif',serif;font-size:28px;letter-spacing:.08em;line-height:1;color:#fff}
+nav.tabs{display:flex;gap:6px;margin-left:auto}
+nav.tabs a{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--bone);text-decoration:none;font-weight:500}
+nav.tabs a[aria-current="page"]{background:var(--bone);color:var(--soot);border-color:var(--bone)}
+.badge{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--ember);color:#fff;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+#status{width:100%;margin:0;padding:8px 12px;border-radius:8px;background:var(--panel);color:var(--ash);font-size:14px}
+#status.bad{background:#3A1E14;color:#FFD2BF}
+</style>
+<header class="top">
+  <span class="logo" role="img" aria-label="Akira">AKIRA</span>
+  <span class="mono" style="color:var(--glow)">Staff</span>
+  <nav class="tabs" aria-label="Views">
+    <a href="#order" id="tab-order">New order</a>
+    <a href="#kitchen" id="tab-kitchen">Kitchen <span class="badge" id="open-count" hidden>0</span></a>
+    <a href="#sales" id="tab-sales">Sales</a>
+  </nav>
+  <button class="ghost" id="sign-out" style="min-height:44px">Sign out</button>
+  <p id="status" role="status" hidden></p>
+</header>
+
+<style>
+main{padding:16px;max-width:1280px;margin:0 auto}
+.order-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+@media (max-width:900px){.order-grid{grid-template-columns:minmax(0,1fr)}}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.cats button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;white-space:nowrap}
+.cats button[aria-pressed="true"]{background:var(--glow);border-color:var(--glow);color:var(--soot);font-weight:600}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.item{min-height:92px;text-align:left;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--char);display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.item:active{background:var(--panel)}
+.item b{font-weight:500;font-size:17px;line-height:1.2}
+.item span{font-family:'DM Mono',monospace;font-size:14px;color:var(--glow)}
+.item small{color:var(--ash);font-size:12px}
+.cart{position:sticky;top:132px;background:var(--char);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:900px){.cart{position:static}}
+.cart h2{margin:0;font-size:30px;line-height:1}
+.lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.lines li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.lines .opt{grid-column:1/-1;color:var(--ash);font-size:13px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:20px;line-height:1}
+.qty output{min-width:22px;text-align:center;font-family:'DM Mono',monospace}
+.price{font-family:'DM Mono',monospace;color:var(--glow);white-space:nowrap}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ash)}
+label.f input,label.f textarea{font:inherit;color:var(--bone);background:var(--soot);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px;width:100%}
+.pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pay button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent}
+.pay button[aria-pressed="true"]{background:var(--bone);color:var(--soot);border-color:var(--bone);font-weight:600}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-size:20px}
+.total b{font-family:'DM Mono',monospace;font-size:24px;font-weight:500}
+.primary{min-height:54px;border:0;border-radius:12px;background:linear-gradient(90deg,var(--glow),var(--ember));color:var(--soot);font-weight:600;font-size:18px}
+.primary:disabled{opacity:.4;cursor:not-allowed}
+.ghost{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;padding:0 14px}
+.empty{color:var(--ash);margin:0}
+#placed{margin:0;padding:12px;border-radius:10px;background:#16301F;color:#CFF3DC}
+</style>
+<main>
+<section id="view-order" aria-labelledby="tab-order">
+  <div class="order-grid">
+    <div>
+      <div class="cats" id="cats" role="group" aria-label="Menu sections"></div>
+      <div class="items" id="items"></div>
+    </div>
+    <aside class="cart" aria-label="Current order">
+      <h2 class="serif">Current <i>order</i></h2>
+      <p id="placed" role="status" hidden></p>
+      <ul class="lines" id="lines"></ul>
+      <p class="empty" id="cart-empty">Tap a menu item to start an order.</p>
+      <label class="f">Customer name<input id="cust-name" autocomplete="off" maxlength="40" placeholder="Called out when ready"></label>
+      <label class="f">Phone number (optional)<input id="cust-phone" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="For Akira Rewards"></label>
+      <label style="display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ash);font-size:14px"><input type="checkbox" id="cust-loyal" style="width:22px;height:22px;accent-color:var(--glow)">Customer agreed to join Akira Rewards</label>
+      <label class="f">Note for the kitchen<textarea id="cust-note" rows="2" maxlength="160" placeholder="Allergies, no onions, extra spicy…"></textarea></label>
+      <div>
+        <div class="mono" style="color:var(--ash);margin-bottom:8px">Paid by</div>
+        <div class="pay" id="pay" role="group" aria-label="Payment method"></div>
+      </div>
+      <div class="total"><span>Total</span><b id="total">₦0</b></div>
+      <button class="primary" id="place" disabled>Place order</button>
+      <button class="ghost" id="clear" hidden>Clear order</button>
+    </aside>
+  </div>
+</section>
+
+<style>
+.khead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.khead h1,.shead h1{margin:0;font-size:40px;line-height:1}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;align-items:start}
+.card{background:var(--char);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--glow)}
+.card.awaiting{border-top-color:var(--ember);background:#241712}
+.card .acts.payrow{flex-wrap:wrap}.card .acts.payrow .primary{min-width:84px}
+.card.preparing{border-top-color:var(--warn)}
+.card.ready{border-top-color:var(--ok)}
+.card.done{opacity:.55;border-top-color:var(--line)}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .no{font-family:'Instrument Serif',serif;font-size:38px;line-height:1}
+.card .who{font-weight:600;font-size:18px}
+.card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.card li{font-size:17px}
+.card li small{display:block;color:var(--ash);font-size:14px}
+.card .note{margin:0;padding:8px 10px;border-radius:8px;background:#3A2A14;color:#FFE2B0;font-size:14px}
+.card .acts{display:flex;gap:8px}
+.card .acts .primary{flex:1;min-height:48px;font-size:16px}
+.pill{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ash)}
+</style>
+<section id="view-kitchen" aria-labelledby="tab-kitchen" hidden>
+  <div class="khead">
+    <h1 class="serif">The <i>kitchen</i></h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="phone-toggle" aria-pressed="true">Phone orders: on</button><button class="ghost" id="toggle-done" aria-pressed="false">Show collected and cancelled</button></div>
+  </div>
+  <p class="empty" id="kitchen-empty">No open orders.</p>
+  <div class="board" id="board"></div>
+</section>
+
+<style>
+.shead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.range{display:flex;gap:8px}
+.range button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent}
+.range button[aria-pressed="true"]{background:var(--bone);color:var(--soot);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--char);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat b{display:block;font-family:'Instrument Serif',serif;font-weight:400;font-size:34px;line-height:1.1;color:#fff}
+.tablebox{overflow-x:auto;background:var(--char);border:1px solid var(--line);border-radius:14px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ash);font-weight:400}
+td.num,th.num{text-align:right;font-family:'DM Mono',monospace}
+.lock{max-width:420px;margin:6vh auto 0;display:flex;flex-direction:column;gap:12px}
+.lock form{display:flex;flex-direction:column;gap:12px}
+.lock .lead{margin:0;color:var(--ash)}
+.lock input{width:100%;min-height:52px;font-size:20px;letter-spacing:.2em;background:var(--soot);color:var(--bone);border:1px solid var(--line);border-radius:10px;padding:0 14px}
+.lockmsg{margin:0;color:#FFD2BF;min-height:1.4em}
+#csv-out{width:100%;min-height:140px;font-family:'DM Mono',monospace;font-size:12px;background:var(--soot);color:var(--bone);border:1px solid var(--line);border-radius:10px;padding:10px}
+</style>
+<section id="view-sales" aria-labelledby="tab-sales" hidden>
+  <div id="sales-lock" class="lock">
+    <h1 class="serif">The <i>sales</i></h1>
+    <p class="mono" style="color:var(--glow)">Locked</p>
+    <p class="lead">Enter the manager passcode to see sales.</p>
+    <form id="lock-form" autocomplete="off">
+      <label class="f">Manager passcode<input id="lock-code" type="password" inputmode="numeric" autocomplete="off" maxlength="64"></label>
+      <button class="primary" id="lock-go" type="submit">Unlock</button>
+    </form>
+    <p id="lock-msg" class="lockmsg" role="alert"></p>
+  </div>
+  <div id="sales-body" hidden>
+  <div class="shead">
+    <h1 class="serif">The <i>sales</i></h1>
+    <div class="range" role="group" aria-label="Period">
+      <button id="range-today" aria-pressed="true">Today</button>
+      <button id="range-all" aria-pressed="false">All days</button>
+      <button id="lock-now">Lock</button>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="tablebox"><table><thead><tr><th>Item</th><th class="num">Sold</th><th class="num">Revenue</th></tr></thead><tbody id="by-item"></tbody></table></div>
+  <button class="ghost" id="copy-csv">Copy orders as CSV</button>
+  <p class="empty" id="csv-msg" role="status" style="margin-top:8px"></p>
+  <label class="f" id="csv-wrap" hidden>Select all and copy<textarea id="csv-out" readonly></textarea></label>
+  <h2 class="serif" style="font-size:30px;margin:26px 0 10px">Akira <i>Rewards</i></h2>
+  <button class="ghost" id="show-members">Show members</button>
+  <div id="members-box" hidden style="margin-top:12px">
+    <div class="tablebox"><table><thead><tr><th>Name</th><th>Phone</th><th class="num">Orders</th><th class="num">Spent</th><th class="num">Points</th></tr></thead><tbody id="members"></tbody></table></div>
+    <button class="ghost" id="copy-members">Copy members as CSV</button>
+  </div>
+  <details style="margin-top:22px;max-width:420px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Delivery settings</summary>
+    <form id="del-form" autocomplete="off" style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+      <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="del-on" style="width:22px;height:22px;accent-color:var(--glow)">Offer delivery on the phone page</label>
+      <label class="f">Delivery fee in naira (0 means the fee is agreed by phone)<input id="del-fee" type="number" inputmode="numeric" min="0" max="100000" step="100"></label>
+      <button class="ghost" type="submit">Save delivery settings</button>
+      <p id="del-msg" class="lockmsg" role="status"></p>
+    </form></details>
+  <details style="margin-top:8px;max-width:420px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Change a passcode</summary>
+    <form id="pass-form" autocomplete="off" style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+      <div class="range" role="group" aria-label="Which passcode"><button type="button" id="pk-staff" aria-pressed="true">Staff</button><button type="button" id="pk-manager" aria-pressed="false">Manager</button></div>
+      <label class="f">New passcode (4 or more characters)<input id="pass-new" type="password" autocomplete="new-password" maxlength="64"></label>
+      <label class="f">Repeat it<input id="pass-new2" type="password" autocomplete="new-password" maxlength="64"></label>
+      <button class="ghost" type="submit">Save passcode</button>
+      <p id="pass-msg" class="lockmsg" role="status"></p>
+    </form></details>
+  </div>
+</section>
+</main>
+
+<style>
+.sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--char);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px;display:flex;flex-direction:column;gap:14px}
+@media (min-width:700px){.sheet-back{align-items:center}.sheet{border-radius:18px}}
+.sheet h2{margin:0;font-size:32px;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent}
+.chips button[aria-pressed="true"]{background:var(--glow);border-color:var(--glow);color:var(--soot);font-weight:600}
+.sheet .row{display:flex;gap:10px}
+.sheet .row .primary{flex:1}
+</style>
+<div class="sheet-back" id="sheet-back" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <h2 class="serif" id="sheet-title"></h2>
+    <div id="sheet-groups" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div class="row">
+      <button class="ghost" id="sheet-cancel">Cancel</button>
+      <button class="primary" id="sheet-add">Add to order</button>
+    </div>
+  </div>
+</div>
+
+
+<style>
+#gate{position:fixed;inset:0;z-index:50;background:var(--soot);display:flex;align-items:center;justify-content:center;padding:20px}
+#gate form{width:min(380px,100%);display:flex;flex-direction:column;gap:14px}
+#gate input{width:100%;min-height:56px;font-size:24px;letter-spacing:.3em;text-align:center;background:var(--char);color:var(--bone);border:1px solid var(--line);border-radius:12px}
+</style>
+<div id="gate" hidden>
+  <form id="gate-form" autocomplete="off">
+    <span class="logo" role="img" aria-label="Akira" style="font-size:44px">AKIRA</span>
+    <span class="mono" style="color:var(--glow)">Staff sign in</span>
+    <label class="f">Staff passcode<input id="gate-code" type="password" inputmode="numeric" autocomplete="off" maxlength="64"></label>
+    <button class="primary" type="submit" id="gate-go">Sign in</button>
+    <p id="gate-msg" class="lockmsg" role="alert"></p>
+  </form>
+</div>
+<script>
+"use strict";
+const API="https://scxphiaupwsyeerrgzll.supabase.co";
+const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjeHBoaWF1cHdzeWVlcnJnemxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwOTk5NjgsImV4cCI6MjExMzY3NTk2OH0.QOuiNLPDsnKRWYJaAitLxb5q96X80PilSgxNtMAOWi4";
+async function rpc(fn,args){const r=await fetch(API+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){const e=new Error("rpc");e.code=(j&&j.message)||"http";throw e}return j}
+const PAYS=["Cash","Transfer","Card"];
+const NEXT={new:["preparing","Start preparing"],preparing:["ready","Mark ready"],ready:["collected","Collected"]};
+const LABEL={awaiting:"Awaiting payment",new:"New",preparing:"Preparing",ready:"Ready",collected:"Collected",cancelled:"Cancelled"};
+const isOpen=o=>o.status==="awaiting"||!!NEXT[o.status];
+
+// ---------- State ----------
+let MENU=[], pass="", orders=[], ordersKey="", phoneOpen=true, showDone=false, cancelArm=null;
+let mgr="", sales=[], range="today";
+let state={cat:0,cart:[],name:"",note:"",pay:""};
+try{pass=localStorage.getItem("akira-staff")||""}catch(e){}
+const $=id=>document.getElementById(id);
+const naira=n=>"₦"+Math.round(n).toLocaleString("en-NG");
+const lagosDay=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos"}).format(new Date());
+const clock=ms=>new Date(ms).toLocaleTimeString("en-NG",{hour:"numeric",minute:"2-digit",timeZone:"Africa/Lagos"});
+const ago=ms=>{const m=Math.floor((Date.now()-ms)/60000);return m<1?"just now":m<60?m+" min ago":Math.floor(m/60)+" h "+(m%60)+" min ago"};
+function el(tag,props,kids){const e=document.createElement(tag);if(props)for(const k in props){if(k==="class")e.className=props[k];else if(k==="text")e.textContent=props[k];else if(k.startsWith("on"))e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k])}
+  (kids||[]).forEach(c=>c&&e.append(c));return e}
+const lineUnit=l=>l.base+l.opts.reduce((s,o)=>s+o.p,0);
+const cartTotal=()=>state.cart.reduce((s,l)=>s+lineUnit(l)*l.q,0);
+function setStatus(text,bad){const s=$("status");s.textContent=text||"";s.classList.toggle("bad",!!bad);s.hidden=!text}
+const PASSERR={wrong:"That passcode is not right.",locked:"Too many wrong passcodes. Wait 10 minutes and try again."};
+
+// ---------- New order ----------
+function renderCats(){const box=$("cats");box.replaceChildren();MENU.forEach((m,i)=>box.append(el("button",{text:m.cat,"aria-pressed":String(i===state.cat),onclick:()=>{state.cat=i;renderCats();renderItems()}})))}
+function renderItems(){const box=$("items");box.replaceChildren();const m=MENU[state.cat];if(!m)return;
+  m.items.forEach(([n,p])=>box.append(el("button",{class:"item",onclick:()=>m.opts?openSheet(m,n,p):addLine({n,base:p,opts:[],o:[],cat:m.cat})},[
+    el("b",{text:n}),el("div",null,[el("span",{text:naira(p)}),m.opts?el("small",{text:"  + options"}):null])])))}
+function addLine(line){const key=JSON.stringify([line.n,line.o]);const hit=state.cart.find(l=>JSON.stringify([l.n,l.o])===key);
+  if(hit)hit.q=Math.min(20,hit.q+1);else state.cart.push({...line,q:1});$("placed").hidden=true;renderCart()}
+function renderCart(){const ul=$("lines");ul.replaceChildren();
+  state.cart.forEach((l,i)=>ul.append(el("li",null,[
+    el("div",null,[el("b",{text:l.n,style:"font-weight:500"})]),
+    el("span",{class:"price",text:naira(lineUnit(l)*l.q)}),
+    l.opts.length?el("div",{class:"opt",text:l.opts.map(o=>o.n).join(" · ")}):null,
+    el("div",{class:"qty",style:"grid-column:1/-1"},[
+      el("button",{text:"−","aria-label":"One fewer "+l.n,onclick:()=>{l.q--;if(l.q<1)state.cart.splice(i,1);renderCart()}}),
+      el("output",{text:String(l.q)}),
+      el("button",{text:"+","aria-label":"One more "+l.n,onclick:()=>{l.q=Math.min(20,l.q+1);renderCart()}})])])));
+  $("cart-empty").hidden=state.cart.length>0;$("clear").hidden=state.cart.length===0;
+  $("total").textContent=naira(cartTotal());
+  const box=$("pay");box.replaceChildren();PAYS.forEach(p=>box.append(el("button",{text:p,"aria-pressed":String(state.pay===p),onclick:()=>{state.pay=p;renderCart()}})));
+  const b=$("place");b.disabled=!(state.cart.length&&state.pay);
+  b.textContent=!state.cart.length?"Place order":!state.pay?"Choose how they paid":"Place order · "+naira(cartTotal())}
+$("cust-name").addEventListener("input",e=>state.name=e.target.value);
+$("cust-note").addEventListener("input",e=>state.note=e.target.value);
+$("clear").addEventListener("click",()=>{resetCart();renderCart()});
+function resetCart(){state.cart=[];state.name="";state.note="";state.pay="";$("cust-name").value="";$("cust-note").value="";$("cust-phone").value="";$("cust-loyal").checked=false}
+
+// ---------- Options sheet ----------
+let sheet=null;
+function openSheet(m,n,p){sheet={m,n,p,pick:m.opts.map(g=>g.multi?new Set():g.def)};$("sheet-title").textContent=n;drawSheet();$("sheet-back").hidden=false;$("sheet-add").focus()}
+function drawSheet(){const box=$("sheet-groups");box.replaceChildren();let extra=0;
+  sheet.m.opts.forEach((g,gi)=>{const chips=el("div",{class:"chips",role:"group","aria-label":g.title});
+    g.list.forEach(([n,p])=>{const on=g.multi?sheet.pick[gi].has(n):sheet.pick[gi]===n;if(on)extra+=p;
+      chips.append(el("button",{text:p&&!g.multi?n+" +"+naira(p):n,"aria-pressed":String(on),onclick:()=>{if(g.multi){on?sheet.pick[gi].delete(n):sheet.pick[gi].add(n)}else sheet.pick[gi]=n;drawSheet()}}))});
+    box.append(el("div",null,[el("div",{class:"mono",style:"color:var(--ash);margin-bottom:8px",text:g.title}),chips]))});
+  $("sheet-add").textContent="Add · "+naira(sheet.p+extra)}
+function closeSheet(){$("sheet-back").hidden=true;sheet=null}
+$("sheet-cancel").addEventListener("click",closeSheet);
+$("sheet-back").addEventListener("click",e=>{if(e.target===$("sheet-back"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet)closeSheet()});
+$("sheet-add").addEventListener("click",()=>{const opts=[],o=[];
+  sheet.m.opts.forEach((g,gi)=>g.list.forEach(([n,p])=>{if(g.multi){if(sheet.pick[gi].has(n)){opts.push({n,p});o.push([gi,n])}}
+    else if(sheet.pick[gi]===n){o.push([gi,n]);if(n!==g.def)opts.push({n:n+" "+g.label,p})}}));
+  addLine({n:sheet.n,base:sheet.p,opts,o,cat:sheet.m.cat});closeSheet()});
+
+// ---------- Saving ----------
+function badPass(r){if(r&&r.ok===false){if(r.error==="wrong")signOut("The staff passcode has changed. Sign in again.");else setStatus(PASSERR.locked,true);return true}return false}
+$("place").addEventListener("click",async()=>{const b=$("place");if(b.disabled)return;b.disabled=true;b.textContent="Saving…";
+  try{const r=await rpc("staff_place",{p_pass:pass,p_name:state.name.trim(),p_note:state.note.trim(),p_pay:state.pay,p_items:state.cart.map(l=>({cat:l.cat,n:l.n,q:l.q,o:l.o})),p_phone:$("cust-phone").value.trim(),p_loyalty:$("cust-loyal").checked});
+    if(!badPass(r)){const o=r.order,msg=$("placed");msg.textContent="Order "+o.no+" placed"+(o.name?" for "+o.name:"")+" · "+naira(o.total)+" · "+o.pay+(o.awarded?" · "+o.points+" points":"");msg.hidden=false;resetCart();setStatus("");refresh()}}
+  catch(e){setStatus(e.code==="bad_items"?"The menu has changed. Reload this page and take the order again.":e.code==="bad_phone"?"That phone number is not valid. Fix it or clear it.":"The order was not saved. Check the connection and try again.",true)}
+  renderCart()});
+async function setOrder(o,status,pay){try{const r=await rpc("staff_update",{p_pass:pass,p_id:o.id,p_status:status,p_pay:pay||null});if(badPass(r))return;setStatus("")}
+  catch(e){setStatus(e.code==="closed_order"?"That order was already closed on another screen.":"That change was not saved. Check the connection and try again.",true)}
+  refresh()}
+
+// ---------- Kitchen ----------
+function renderKitchen(){const board=$("board");board.replaceChildren();const day=lagosDay();
+  const open=orders.filter(isOpen);$("open-count").textContent=String(open.length);$("open-count").hidden=open.length===0;
+  const rank=o=>o.status==="awaiting"?0:NEXT[o.status]?1:2;
+  const list=(showDone?orders.filter(o=>o.day===day||isOpen(o)):open).slice().sort((a,b)=>rank(a)-rank(b)||a.at-b.at);
+  $("kitchen-empty").hidden=list.length>0;
+  $("phone-toggle").textContent="Phone orders: "+(phoneOpen?"on":"paused");$("phone-toggle").setAttribute("aria-pressed",String(phoneOpen));
+  list.forEach(o=>{const done=!isOpen(o);const acts=el("div",{class:"acts"+(o.status==="awaiting"?" payrow":"")});
+    const armed=cancelArm===o.id;
+    const cancel=el("button",{class:"ghost",text:armed?"Tap again to cancel":"Cancel",onclick:()=>{if(armed){cancelArm=null;setOrder(o,"cancelled")}else{cancelArm=o.id;renderKitchen()}}});
+    if(o.status==="awaiting"){PAYS.forEach(p=>acts.append(el("button",{class:"primary",text:"Paid · "+p,onclick:()=>setOrder(o,"new",p)})));acts.append(cancel)}
+    else if(!done){let [to,label]=NEXT[o.status];if(o.kind==="delivery"&&o.status==="ready")label="Handed to rider";acts.append(el("button",{class:"primary",text:label,onclick:()=>setOrder(o,to)}));acts.append(cancel)}
+    board.append(el("article",{class:"card "+(done?"done":o.status)},[
+      el("header",null,[el("span",{class:"no",text:"No. "+o.no}),el("span",{class:"pill",text:LABEL[o.status]||o.status})]),
+      el("div",null,[o.name?el("div",{class:"who",text:o.name}):null,
+        el("div",{style:"color:var(--ash);font-size:14px",text:clock(o.at)+" · "+ago(o.at)+" · "+naira(o.total||0)+(o.pay?" "+o.pay:"")}),
+        o.source==="phone"||o.phone?el("div",{style:"color:var(--glow);font-size:14px",text:(o.source==="phone"?"Phone order":"Till order")+(o.phone?" · "+o.phone:"")+(o.loyalty?" · Rewards":"")}):null]),
+      o.kind==="delivery"?el("p",{class:"note",style:"background:#16301F;color:#CFF3DC",text:"DELIVERY to: "+o.address+(o.fee?" · fee "+naira(o.fee):" · fee to agree")}):null,
+      o.status==="awaiting"?el("p",{class:"note",text:o.kind==="delivery"?"Call the customer, confirm the address and take "+naira(o.total)+(o.fee?"":" plus the delivery fee")+" before the kitchen starts.":"Take "+naira(o.total)+" before the kitchen starts."}):null,
+      el("ul",null,(o.items||[]).map(it=>el("li",null,[document.createTextNode(it.q+" × "+it.n),(it.opts&&it.opts.length)?el("small",{text:it.opts.join(" · ")}):null]))),
+      o.note?el("p",{class:"note",text:o.note}):null,done?null:acts]))})}
+$("toggle-done").addEventListener("click",()=>{showDone=!showDone;$("toggle-done").setAttribute("aria-pressed",String(showDone));$("toggle-done").textContent=showDone?"Hide collected and cancelled":"Show collected and cancelled";renderKitchen()});
+$("phone-toggle").addEventListener("click",async()=>{try{const r=await rpc("staff_set_open",{p_pass:pass,p_open:!phoneOpen});if(badPass(r))return;phoneOpen=r.open;renderKitchen()}catch(e){setStatus("That change was not saved. Check the connection and try again.",true)}});
+setInterval(()=>{if(pass&&!$("view-kitchen").hidden)renderKitchen()},30000);
+let audio=null;addEventListener("pointerdown",()=>{if(!audio){try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}},{once:true});
+function beep(){if(!audio)return;try{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.5);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.5)}catch(e){}}
+
+// ---------- Live data ----------
+let busy=false, first=true, seen=new Set();
+async function refresh(){if(busy||!pass)return;busy=true;
+  try{const r=await rpc("staff_orders",{p_pass:pass});
+    if(!badPass(r)){orders=r.orders||[];phoneOpen=r.open!==false;
+      const fresh=orders.filter(o=>isOpen(o)&&!seen.has(o.id));fresh.forEach(o=>seen.add(o.id));if(!first&&fresh.some(o=>o.source==="phone"))beep();first=false;
+      const key=JSON.stringify([orders,phoneOpen]);if(key!==ordersKey){ordersKey=key;renderKitchen()}
+      if($("status").textContent.startsWith("No connection"))setStatus("")}}
+  catch(e){setStatus("No connection. Orders shown may be out of date.",true)}
+  busy=false}
+setInterval(()=>{if(!document.hidden)refresh()},4000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+
+// ---------- Sales (manager passcode) ----------
+function lockSales(){mgr="";sales=[];$("lock-code").value="";$("lock-msg").textContent="";$("sales-lock").hidden=false;$("sales-body").hidden=true;
+  $("stats").replaceChildren();$("by-item").replaceChildren();$("csv-out").value="";$("csv-wrap").hidden=true;$("csv-msg").textContent="";$("pass-msg").textContent="";
+  members=[];$("members").replaceChildren();$("members-box").hidden=true;$("del-msg").textContent=""}
+async function loadSales(code){const r=await rpc("manager_orders",{p_pass:code,p_all:range==="all"});if(r.ok===false)return r.error;sales=r.orders||[];return ""}
+$("lock-form").addEventListener("submit",async e=>{e.preventDefault();const b=$("lock-go"),code=$("lock-code").value;if(b.disabled||!code)return;b.disabled=true;$("lock-msg").textContent="";
+  try{const err=await loadSales(code);if(err){$("lock-msg").textContent=PASSERR[err]||PASSERR.wrong;$("lock-code").value="";$("lock-code").focus()}
+    else{mgr=code;$("lock-code").value="";$("sales-lock").hidden=true;$("sales-body").hidden=false;renderSales();loadDelivery()}}
+  catch(_){$("lock-msg").textContent="No connection. Try again."}
+  b.disabled=false});
+$("lock-now").addEventListener("click",lockSales);
+const counted=()=>sales.filter(o=>o.status!=="cancelled"&&o.status!=="awaiting");
+function renderSales(){if(!mgr)return;const list=counted(),rev=list.reduce((s,o)=>s+(o.total||0),0);
+  const stats=$("stats");stats.replaceChildren();
+  const add=(label,val)=>stats.append(el("div",{class:"stat"},[el("b",{text:val}),el("span",{class:"mono",style:"color:var(--ash)",text:label})]));
+  add("Paid orders",String(list.length));add("Revenue",naira(rev));add("Average order",list.length?naira(rev/list.length):"₦0");
+  PAYS.forEach(p=>add(p,naira(list.filter(o=>o.pay===p).reduce((s,o)=>s+(o.total||0),0))));
+  add("From phones",String(list.filter(o=>o.source==="phone").length));
+  add("Deliveries",String(list.filter(o=>o.kind==="delivery").length));add("Delivery fees",naira(list.reduce((s,o)=>s+(o.fee||0),0)));
+  add("Awaiting payment",String(sales.filter(o=>o.status==="awaiting").length));add("Cancelled",String(sales.filter(o=>o.status==="cancelled").length));
+  const by=new Map();list.forEach(o=>(o.items||[]).forEach(it=>{const r=by.get(it.n)||{q:0,v:0};r.q+=it.q;r.v+=it.q*it.p;by.set(it.n,r)}));
+  const tb=$("by-item");tb.replaceChildren();
+  [...by.entries()].sort((a,b)=>b[1].v-a[1].v).forEach(([n,r])=>tb.append(el("tr",null,[el("td",{text:n}),el("td",{class:"num",text:String(r.q)}),el("td",{class:"num",text:naira(r.v)})])));
+  if(!by.size)tb.append(el("tr",null,[el("td",{colspan:"3",style:"color:var(--ash)",text:"No sales in this period yet."})]))}
+async function setRange(r){range=r;$("range-today").setAttribute("aria-pressed",String(r==="today"));$("range-all").setAttribute("aria-pressed",String(r==="all"));
+  try{const err=await loadSales(mgr);if(err){lockSales();return}renderSales()}catch(e){setStatus("No connection. Sales shown may be out of date.",true)}}
+$("range-today").addEventListener("click",()=>setRange("today"));$("range-all").addEventListener("click",()=>setRange("all"));
+const q=s=>{s=String(s??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+function csv(){
+  const rows=[["Date","Time","Order no","Source","Type","Customer","Phone","Address","Status","Paid by","Item","Options","Qty","Unit price","Line total","Delivery fee","Order total","Points","Note"]];
+  sales.slice().sort((a,b)=>a.at-b.at).forEach(o=>(o.items||[]).forEach(it=>rows.push([o.day,clock(o.at),o.no,o.source,o.kind,o.name,o.phone,o.address,LABEL[o.status]||o.status,o.pay,it.n,(it.opts||[]).join("; "),it.q,it.p,it.q*it.p,o.fee,o.total,o.points,o.note])));
+  return rows.map(r=>r.map(q).join(",")).join("\n")}
+$("copy-csv").addEventListener("click",()=>copyOut(csv(),"Orders"));
+async function copyOut(text,what){try{await navigator.clipboard.writeText(text);$("csv-msg").textContent=what+" copied. Paste it into a spreadsheet.";$("csv-wrap").hidden=true}
+  catch(e){$("csv-out").value=text;$("csv-wrap").hidden=false;$("csv-msg").textContent="Copying was blocked, so it is shown below."}}
+let members=[];
+$("show-members").addEventListener("click",async()=>{try{const r=await rpc("manager_customers",{p_pass:mgr});if(r.ok===false){lockSales();return}members=r.customers||[];
+    const tb=$("members");tb.replaceChildren();members.forEach(c=>tb.append(el("tr",null,[el("td",{text:c.name||"—"}),el("td",{text:c.phone}),el("td",{class:"num",text:String(c.orders)}),el("td",{class:"num",text:naira(c.spent)}),el("td",{class:"num",text:String(c.points)})])));
+    if(!members.length)tb.append(el("tr",null,[el("td",{colspan:"5",style:"color:var(--ash)",text:"No members yet."})]));$("members-box").hidden=false}
+  catch(e){setStatus("No connection. Try again.",true)}});
+$("copy-members").addEventListener("click",()=>copyOut([["Name","Phone","Orders","Spent","Points","Joined","Last order"]].concat(members.map(c=>[c.name,c.phone,c.orders,c.spent,c.points,c.joined,c.last])).map(r=>r.map(q).join(",")).join("\n"),"Members"));
+$("del-form").addEventListener("submit",async e=>{e.preventDefault();const m=$("del-msg"),fee=parseInt($("del-fee").value||"0",10);
+  if(!(fee>=0&&fee<=100000)){m.textContent="Enter a fee between 0 and 100,000.";return}
+  try{const r=await rpc("manager_set_delivery",{p_pass:mgr,p_on:$("del-on").checked,p_fee:fee});if(r.ok===false){lockSales();return}
+    m.textContent=r.delivery.on?"Saved. Delivery is on"+(r.delivery.fee?" at "+naira(r.delivery.fee)+".":", fee agreed by phone."):"Saved. Delivery is off."}
+  catch(_){m.textContent="Not saved. Check the connection and try again."}});
+async function loadDelivery(){try{const r=await rpc("get_menu");$("del-on").checked=!!(r.delivery&&r.delivery.on);$("del-fee").value=String((r.delivery&&r.delivery.fee)||0)}catch(e){}}
+let pk="staff";
+function setPk(k){pk=k;$("pk-staff").setAttribute("aria-pressed",String(k==="staff"));$("pk-manager").setAttribute("aria-pressed",String(k==="manager"))}
+$("pk-staff").addEventListener("click",()=>setPk("staff"));$("pk-manager").addEventListener("click",()=>setPk("manager"));
+$("pass-form").addEventListener("submit",async e=>{e.preventDefault();const a=$("pass-new").value,m=$("pass-msg");
+  if(a.length<4){m.textContent="Use at least 4 characters.";return}
+  if(a!==$("pass-new2").value){m.textContent="The two passcodes don't match.";return}
+  try{const r=await rpc("manager_set_pass",{p_pass:mgr,p_kind:pk,p_new:a});if(r.ok===false){lockSales();return}
+    if(pk==="manager")mgr=a;else{pass=a;try{localStorage.setItem("akira-staff",a)}catch(_){}}
+    $("pass-new").value="";$("pass-new2").value="";m.textContent=pk==="staff"?"Staff passcode changed. Other tills will ask for the new one.":"Manager passcode changed."}
+  catch(_){m.textContent="Not saved. Check the connection and try again."}});
+
+// ---------- Views and sign in ----------
+function showView(){const v=["order","kitchen","sales"].includes(location.hash.slice(1))?location.hash.slice(1):"order";
+  ["order","kitchen","sales"].forEach(n=>{$("view-"+n).hidden=n!==v;n===v?$("tab-"+n).setAttribute("aria-current","page"):$("tab-"+n).removeAttribute("aria-current")});
+  if(v!=="sales"&&mgr)lockSales();
+  if(v==="kitchen")renderKitchen();if(v==="sales"&&!mgr){lockSales();$("lock-code").focus()}}
+addEventListener("hashchange",showView);
+function signOut(why){pass="";orders=[];ordersKey="";try{localStorage.removeItem("akira-staff")}catch(e){}lockSales();$("board").replaceChildren();
+  $("gate").hidden=false;$("gate-msg").textContent=why||"";$("gate-code").value="";$("gate-code").focus()}
+$("sign-out").addEventListener("click",()=>signOut(""));
+async function enter(code){const r=await rpc("staff_orders",{p_pass:code});if(r.ok===false)return r.error;
+  pass=code;try{localStorage.setItem("akira-staff",code)}catch(e){}
+  if(!MENU.length){const m=await rpc("get_menu");MENU=m.menu||[]}
+  $("gate").hidden=true;first=true;seen=new Set();renderCats();renderItems();renderCart();showView();ordersKey="";refresh();return ""}
+$("gate-form").addEventListener("submit",async e=>{e.preventDefault();const b=$("gate-go"),code=$("gate-code").value;if(b.disabled||!code)return;b.disabled=true;$("gate-msg").textContent="";
+  try{const err=await enter(code);if(err){$("gate-msg").textContent=PASSERR[err]||PASSERR.wrong;$("gate-code").value="";$("gate-code").focus()}}
+  catch(_){$("gate-msg").textContent="No connection. Try again."}
+  b.disabled=false});
+(async()=>{renderCart();
+  if(!pass){signOut("");return}
+  try{const err=await enter(pass);if(err)signOut(err==="locked"?PASSERR.locked:"Sign in again.")}
+  catch(e){$("gate").hidden=false;$("gate-msg").textContent="No connection. Check the internet and try again."}})();
+</script>
+</body>
+</html>
